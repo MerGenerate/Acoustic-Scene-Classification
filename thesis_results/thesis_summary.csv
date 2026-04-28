@@ -1,0 +1,3 @@
+Method,Accuracy (%),F1 Macro (%),Precision (%),Recall (%),Open-Set,Retraining needed
+AST Fine-tuned (Supervised),95.75,95.65,96.21,95.75,No,Yes (for new classes)
+"RAG-AST (k=7, cosine, weighted)",95.75,95.75,96.24,95.75,Yes,No

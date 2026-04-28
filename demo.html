@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASC — Matin Huseyngulu · VGTU 2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0c0e14;
+  --s1:#13161f;
+  --s2:#1a1e2b;
+  --s3:#222638;
+  --border:#2a2f45;
+  --blue:#4f8ef7;
+  --green:#3ecf8e;
+  --amber:#f5a623;
+  --red:#f25757;
+  --purple:#a78bfa;
+  --text:#c8cfea;
+  --muted:#5c637d;
+  --head:#eef0f8;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'IBM Plex Sans',sans-serif;
+  --r:8px;
+}
+
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+
+/* ── scanline texture ── */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);pointer-events:none;z-index:9999}
+
+/* ── layout ── */
+.app{display:grid;grid-template-columns:220px 1fr;grid-template-rows:56px 1fr;height:100vh}
+
+/* ── topbar ── */
+.topbar{grid-column:1/-1;background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px}
+.topbar-logo{font-family:var(--mono);font-size:13px;color:var(--head);font-weight:600;letter-spacing:-.3px}
+.topbar-logo span{color:var(--blue)}
+.topbar-sub{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:auto}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── sidebar ── */
+.sidebar{background:var(--s1);border-right:1px solid var(--border);padding:20px 0;overflow-y:auto}
+.nav-section{padding:0 16px 8px;font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:16px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--muted);transition:all .15s;border-left:2px solid transparent;user-select:none}
+.nav-item:hover{color:var(--text);background:var(--s2)}
+.nav-item.active{color:var(--blue);border-left-color:var(--blue);background:rgba(79,142,247,.06)}
+.nav-icon{font-size:13px;width:16px;text-align:center;flex-shrink:0}
+
+/* ── main ── */
+.main{overflow-y:auto;padding:28px 32px}
+
+/* ── panels ── */
+.panel{display:none}
+.panel.active{display:block}
+
+/* ── cards ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.card-head{font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-head::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--blue);display:block;flex-shrink:0}
+
+/* ── metrics row ── */
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.metric{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.metric-val{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--head);line-height:1;margin-bottom:5px}
+.metric-val.green{color:var(--green)}
+.metric-val.blue{color:var(--blue)}
+.metric-val.amber{color:var(--amber)}
+.metric-val.purple{color:var(--purple)}
+.metric-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+
+/* ── upload zone ── */
+.drop-zone{border:2px dashed var(--border);border-radius:var(--r);padding:40px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--s2);position:relative}
+.drop-zone:hover,.drop-zone.over{border-color:var(--blue);background:rgba(79,142,247,.05)}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{font-size:28px;margin-bottom:10px;display:block}
+.drop-label{font-family:var(--mono);font-size:13px;color:var(--text);display:block;margin-bottom:5px}
+.drop-sub{font-size:11px;color:var(--muted)}
+
+/* ── audio player ── */
+.audio-wrap{display:none;margin-top:14px}
+.audio-wrap.show{display:block}
+.audio-meta{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--s2);border-radius:6px;border:1px solid var(--border);margin-bottom:8px}
+.audio-name{font-family:var(--mono);font-size:11px;color:var(--green);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.audio-dur{font-family:var(--mono);font-size:10px;color:var(--muted)}
+audio{width:100%;border-radius:6px}
+canvas.wave{width:100%;height:52px;background:var(--s2);border:1px solid var(--border);border-radius:6px;margin-top:8px;display:block}
+
+/* ── mode cards ── */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.mode-card{padding:14px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;background:var(--s2);transition:all .2s}
+.mode-card:hover{border-color:var(--blue)}
+.mode-card.sel{border-color:var(--blue);background:rgba(79,142,247,.07)}
+.mode-card input{display:none}
+.mode-title{font-family:var(--mono);font-size:12px;color:var(--head);margin-bottom:5px;display:flex;align-items:center;gap:8px}
+.badge{font-size:9px;padding:2px 6px;border-radius:3px;background:var(--blue);color:#fff;letter-spacing:.5px;font-family:var(--mono)}
+.badge.green{background:var(--green);color:#0c0e14}
+.mode-desc{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* ── buttons ── */
+.btn{padding:10px 24px;border:none;border-radius:6px;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#6da0f9;transform:translateY(-1px);box-shadow:0 0 18px rgba(79,142,247,.4)}
+.btn-primary:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:var(--s2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ── progress ── */
+.prog-wrap{margin:16px 0;display:none}
+.prog-wrap.show{display:block}
+.prog-row{display:flex;justify-content:space-between;margin-bottom:6px}
+.prog-label{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.prog-pct{font-family:var(--mono);font-size:10px;color:var(--blue)}
+.prog-track{height:3px;background:var(--s3);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0;transition:width .3s}
+.prog-status{font-family:var(--mono);font-size:10px;color:var(--green);margin-top:5px;min-height:15px}
+
+/* ── results ── */
+#res{display:none}
+#res.show{display:block}
+
+/* ── clip result ── */
+.result-hero{padding:28px;background:var(--s2);border-radius:var(--r);border:1px solid var(--border);text-align:center;position:relative;overflow:hidden;margin-bottom:16px}
+.result-hero::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--green))}
+.result-scene{font-family:var(--mono);font-size:clamp(18px,3vw,32px);font-weight:600;color:var(--head);margin-bottom:6px;letter-spacing:-.5px}
+.result-conf-text{font-family:var(--mono);font-size:13px;color:var(--green);margin-bottom:18px}
+.conf-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden;max-width:280px;margin:0 auto 18px}
+.conf-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:3px;transition:width .8s cubic-bezier(.16,1,.3,1)}
+.latency-tag{display:inline-block;font-family:var(--mono);font-size:10px;color:var(--muted);padding:3px 10px;border:1px solid var(--border);border-radius:4px}
+
+/* top-3 */
+.top3{display:flex;flex-direction:column;gap:7px;margin-top:18px}
+.top3-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--s1);border-radius:6px;border:1px solid var(--border)}
+.top3-rank{font-family:var(--mono);font-size:9px;color:var(--muted);width:18px;flex-shrink:0}
+.top3-lbl{font-family:var(--mono);font-size:12px;color:var(--text);flex:1}
+.top3-pct{font-family:var(--mono);font-size:11px;color:var(--blue)}
+.top3-bar{width:70px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;flex-shrink:0}
+.top3-fill{height:100%;border-radius:2px}
+
+/* ── timeline ── */
+#tl-canvas{width:100%;height:52px;border-radius:6px;border:1px solid var(--border);display:block;margin-bottom:8px}
+.tl-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.leg-item{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.seg-list{display:flex;flex-direction:column;gap:6px}
+.seg-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:7px;border:1px solid var(--border);background:var(--s2);transition:border-color .15s;animation:fadeup .25s ease both}
+.seg-row:hover{border-color:var(--blue)}
+@keyframes fadeup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.seg-time{font-family:var(--mono);font-size:10px;color:var(--green);white-space:nowrap;min-width:112px}
+.seg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.seg-lbl{font-family:var(--mono);font-size:13px;color:var(--head);flex:1}
+.seg-meta{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+.seg-pbar{width:50px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;flex-shrink:0}
+.seg-pfill{height:100%;border-radius:2px}
+
+/* ── methods panel ── */
+.method-card{padding:18px;border:1px solid var(--border);border-radius:var(--r);background:var(--s2);margin-bottom:12px;transition:border-color .15s}
+.method-card:hover{border-color:var(--blue)}
+.method-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.method-name{font-family:var(--mono);font-size:13px;color:var(--head);font-weight:600}
+.method-type{font-family:var(--mono);font-size:9px;padding:3px 8px;border-radius:3px;border:1px solid;white-space:nowrap}
+.method-type.sup{border-color:var(--blue);color:var(--blue)}
+.method-type.rag{border-color:var(--green);color:var(--green)}
+.method-type.trad{border-color:var(--muted);color:var(--muted)}
+.method-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.method-stats{display:flex;flex-wrap:wrap;gap:16px}
+.stat{font-family:var(--mono);font-size:11px}
+.stat-k{color:var(--muted)}
+.stat-v{color:var(--text)}
+
+/* ── results panel table ── */
+.res-table{width:100%;border-collapse:collapse;font-size:12px}
+.res-table th{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--s2);text-align:left}
+.res-table td{padding:11px 14px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px}
+.res-table tr:hover td{background:rgba(79,142,247,.04)}
+.res-table tr.best td{color:var(--green)}
+.acc-bar{display:inline-block;height:2px;background:var(--blue);border-radius:1px;vertical-align:middle;margin-left:6px;opacity:.7}
+
+/* ── about ── */
+.about-block{display:flex;flex-direction:column;gap:10px}
+.about-row{display:flex;gap:12px;padding:12px;background:var(--s2);border-radius:6px;border:1px solid var(--border)}
+.about-ico{font-size:16px;flex-shrink:0;width:20px}
+.about-text{font-size:12px;color:var(--muted);line-height:1.6}
+.about-text strong{color:var(--text)}
+.tag-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.tag{font-family:var(--mono);font-size:10px;padding:4px 9px;border:1px solid var(--border);border-radius:4px;color:var(--muted)}
+
+/* ── toast ── */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:11px 16px;font-family:var(--mono);font-size:11px;color:var(--text);transform:translateY(60px);opacity:0;transition:all .25s;z-index:1000;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast.show{transform:none;opacity:1}
+/* ── thesis data inner tabs ── */
+.td-tab{padding:8px 18px;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.5px;cursor:pointer;transition:all .15s;margin-bottom:-1px}
+.td-tab:hover{color:var(--text)}
+.td-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.td-figure{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.td-figure img{width:100%;display:block}
+.td-figure-cap{font-family:var(--mono);font-size:10px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- topbar -->
+<header class="topbar">
+  <div class="topbar-logo">ASC<span>://</span>system</div>
+  <div style="font-family:var(--mono);font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px">
+    <span class="status-dot"></span>ready
+  </div>
+  <div class="topbar-sub">Matin Huseyngulu · AI Systems · VGTU 2025 · Supervisor: doc. dr. T. Sledevič</div>
+</header>
+
+<!-- sidebar -->
+<nav class="sidebar">
+  <div class="nav-section">System</div>
+  <div class="nav-item active" data-panel="demo">
+    <span class="nav-icon">▶</span>Demo
+  </div>
+  <div class="nav-item" data-panel="rag">
+    <span class="nav-icon">⬡</span>RAG Framework
+  </div>
+  <div class="nav-section">Analysis</div>
+  <div class="nav-item" data-panel="methods">
+    <span class="nav-icon">◈</span>Methods
+  </div>
+  <div class="nav-item" data-panel="results">
+    <span class="nav-icon">◉</span>Results
+  </div>
+  <div class="nav-item" data-panel="thesis" id="nav-thesis">
+    <span class="nav-icon">📊</span>Thesis Data
+  </div>
+  <div class="nav-section">Info</div>
+  <div class="nav-item" data-panel="about">
+    <span class="nav-icon">◌</span>About
+  </div>
+</nav>
+
+<!-- main -->
+<main class="main">
+
+<!-- ══ DEMO ══ -->
+<div class="panel active" id="panel-demo">
+
+  <div class="card">
+    <div class="card-head">Audio Input</div>
+    <div class="drop-zone" id="drop">
+      <input type="file" id="file-inp" accept="audio/*">
+      <span class="drop-icon">🎙</span>
+      <span class="drop-label">Drop audio file or click to browse</span>
+      <span class="drop-sub">WAV · MP3 · FLAC · Any length</span>
+    </div>
+    <div class="audio-wrap" id="audio-wrap">
+      <div class="audio-meta">
+        <span class="audio-name" id="audio-name">—</span>
+        <span class="audio-dur" id="audio-dur">—</span>
+      </div>
+      <audio id="player" controls></audio>
+      <canvas class="wave" id="waveform"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Classification Mode</div>
+    <div class="mode-grid" style="grid-template-columns:1fr 1fr 1fr">
+      <label class="mode-card sel">
+        <input type="radio" name="mode" value="clip" checked>
+        <div class="mode-title">Single Clip <span class="badge">FAST</span></div>
+        <div class="mode-desc">Classifies the first 10s. Top-3 predictions + confidence. Supervised AST.</div>
+      </label>
+      <label class="mode-card">
+        <input type="radio" name="mode" value="timeline_sup">
+        <div class="mode-title">Temporal Scan <span class="badge">SUPERVISED</span></div>
+        <div class="mode-desc">7s sliding window, Softmax head. Segment-by-segment live labelling.</div>
+      </label>
+      <label class="mode-card">
+        <input type="radio" name="mode" value="timeline_rag">
+        <div class="mode-title">Temporal Scan <span class="badge green">RAG</span></div>
+        <div class="mode-desc">7s sliding window, ChromaDB cosine search. Open-set, best domain generalisation.</div>
+      </label>
+    </div>
+    <button class="btn btn-primary" id="run-btn" disabled>
+      <span>▶</span> Run Classification
+    </button>
+  </div>
+
+  <div class="prog-wrap" id="prog-wrap">
+    <div class="prog-row">
+      <span class="prog-label">Processing</span>
+      <span class="prog-pct" id="prog-pct">0%</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+    <div class="prog-status" id="prog-status">Initialising…</div>
+  </div>
+
+  <div id="res">
+
+    <!-- Clip result -->
+    <div id="clip-res">
+      <div class="card">
+        <div class="card-head">Classification Result</div>
+        <div class="result-hero">
+          <div class="result-scene" id="res-scene">—</div>
+          <div class="result-conf-text" id="res-conf">—</div>
+          <div class="conf-track"><div class="conf-fill" id="conf-fill" style="width:0"></div></div>
+          <span class="latency-tag" id="res-lat">—</span>
+        </div>
+        <div class="card-head" style="margin-top:18px">Top-3 Predictions</div>
+        <div class="top3" id="top3"></div>
+      </div>
+    </div>
+
+    <!-- Timeline result -->
+    <div id="tl-res" style="display:none">
+      <div class="card">
+        <div class="card-head">Temporal Scene Timeline</div>
+        <canvas id="tl-canvas"></canvas>
+        <div class="tl-legend" id="tl-legend"></div>
+        <div class="seg-list" id="seg-list"></div>
+      </div>
+      <div class="metrics-row" id="tl-metrics"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ RAG ══ -->
+<div class="panel" id="panel-rag">
+  <div class="metrics-row">
+    <div class="metric"><div class="metric-val green">768</div><div class="metric-lbl">Embedding dim</div></div>
+    <div class="metric"><div class="metric-val blue">k=7</div><div class="metric-lbl">Neighbours</div></div>
+    <div class="metric"><div class="metric-val amber">cosine</div><div class="metric-lbl">Similarity metric</div></div>
+    <div class="metric"><div class="metric-val purple">0.8%</div><div class="metric-lbl">Domain gap</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Architecture</div>
+    <div style="font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9;background:var(--s2);padding:16px;border-radius:6px;border:1px solid var(--border)">
+<span style="color:var(--blue)">Audio (WAV/MP3)</span><br>
+  └─ <span style="color:var(--muted)">Segment with 7s window, 75% overlap (1.75s step)</span><br>
+     └─ <span style="color:var(--green)">ASTFeatureExtractor</span> → log-Mel spectrogram<br>
+        └─ <span style="color:var(--green)">ASTForAudioClassification</span> (MIT/ast-audioset-10-10)<br>
+           └─ <span style="color:var(--amber)">last_hidden_state.mean(dim=1)</span> → <span style="color:var(--head)">768-dim embedding</span><br>
+              └─ <span style="color:var(--purple)">ChromaDB.query(k=7, metric=cosine)</span><br>
+                 └─ <span style="color:var(--text)">weighted majority vote</span> → <span style="color:var(--head)">scene label + confidence</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Why RAG outperforms pure Softmax for generalisation</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="padding:14px;background:var(--s2);border-radius:6px;border:1px solid var(--border)">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--blue);margin-bottom:8px">Supervised Softmax</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.7">
+          ✗ Fixed class set — retraining required for new scenes<br>
+          ✗ 6–14% accuracy drop on unseen recording devices<br>
+          ✗ Opaque decision boundary<br>
+          ✓ Highest single-file accuracy (96%)
+        </div>
+      </div>
+      <div style="padding:14px;background:var(--s2);border-radius:6px;border:1px solid var(--border)">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--green);margin-bottom:8px">RAG-AST (k=7, cosine)</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.7">
+          ✓ Open-set — add new scenes by inserting embeddings<br>
+          ✓ Only 0.8% accuracy gap seen vs. unseen cities<br>
+          ✓ Interpretable — inspect which samples drove decision<br>
+          ✗ Requires knowledge base population (~15 min)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">k-Sensitivity (from thesis experiments)</div>
+    <div style="overflow-x:auto">
+      <table class="res-table">
+        <thead><tr><th>k</th><th>Accuracy (%)</th><th>F1 Macro (%)</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>—</td><td>—</td><td style="color:var(--muted)">Noisy — single neighbour, no vote</td></tr>
+          <tr><td>3</td><td>—</td><td>—</td><td style="color:var(--muted)">Unstable for minority classes</td></tr>
+          <tr><td>5</td><td>—</td><td>—</td><td style="color:var(--muted)">Good but ties on 50-class dataset</td></tr>
+          <tr class="best"><td>7 ★</td><td>see results tab</td><td>see results tab</td><td style="color:var(--green)">Best empirical performance</td></tr>
+          <tr><td>11</td><td>—</td><td>—</td><td style="color:var(--muted)">Over-smoothing</td></tr>
+          <tr><td>15</td><td>—</td><td>—</td><td style="color:var(--muted)">Loses fine-grained discrimination</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:10px">Run cell 23 in the notebook to populate with your actual values.</p>
+  </div>
+</div>
+
+<!-- ══ METHODS ══ -->
+<div class="panel" id="panel-methods">
+
+  <div class="method-card">
+    <div class="method-header">
+      <span class="method-name">Audio Spectrogram Transformer (AST)</span>
+      <span class="method-type sup">SUPERVISED</span>
+    </div>
+    <div class="method-desc">Convolution-free transformer treating audio as 16×16 spectrogram patches. Cross-modality transfer from ImageNet-pretrained DeiT. Fine-tuned on ESC-50 with 6-transform augmentation pipeline and dataset-level feature normalization.</div>
+    <div class="method-stats">
+      <div class="stat"><span class="stat-k">Backbone: </span><span class="stat-v">MIT/ast-audioset-10-10</span></div>
+      <div class="stat"><span class="stat-k">Params: </span><span class="stat-v">87M</span></div>
+      <div class="stat"><span class="stat-k">Accuracy: </span><span class="stat-v">96.00%</span></div>
+      <div class="stat"><span class="stat-k">F1: </span><span class="stat-v">96.02%</span></div>
+      <div class="stat"><span class="stat-k">Training: </span><span class="stat-v">10 epochs, 10h 40m</span></div>
+    </div>
+  </div>
+
+  <div class="method-card">
+    <div class="method-header">
+      <span class="method-name">RAG-AST Retrieval Framework</span>
+      <span class="method-type rag">NOVEL · PROPOSED</span>
+    </div>
+    <div class="method-desc">Reformulates ASC as non-parametric similarity search. AST last hidden state → 768-dim embedding → ChromaDB cosine search → weighted k-NN majority vote. Open-set: new scene categories added by inserting embeddings, no retraining needed. Best domain generalisation: 0.8% seen/unseen gap vs. 6–14% for supervised.</div>
+    <div class="method-stats">
+      <div class="stat"><span class="stat-k">k: </span><span class="stat-v">7 (empirically optimal)</span></div>
+      <div class="stat"><span class="stat-k">DB: </span><span class="stat-v">ChromaDB (local persistent)</span></div>
+      <div class="stat"><span class="stat-k">Domain gap: </span><span class="stat-v">0.8%</span></div>
+      <div class="stat"><span class="stat-k">Zero-shot: </span><span class="stat-v">Yes</span></div>
+    </div>
+  </div>
+
+  <div class="method-card">
+    <div class="method-header">
+      <span class="method-name">Novel Residual-Inception Network (NRI-Net)</span>
+      <span class="method-type sup">CNN ENSEMBLE</span>
+    </div>
+    <div class="method-desc">Dob-Inc + Inc-Res blocks with multi-kernel branches [K×1], [K×K], [1×K]. Ensemble of log-Mel, Gammatone, CQT spectrograms. Reduces device-mismatch gap by 8% vs. single-spectrogram baseline.</div>
+    <div class="method-stats">
+      <div class="stat"><span class="stat-k">Params: </span><span class="stat-v">2.8M (edge-deployable)</span></div>
+      <div class="stat"><span class="stat-k">Avg Acc: </span><span class="stat-v">73.6% (3-model ensemble)</span></div>
+    </div>
+  </div>
+
+  <div class="method-card">
+    <div class="method-header">
+      <span class="method-name">WSTDF + SVM (Baseline)</span>
+      <span class="method-type trad">TRADITIONAL</span>
+    </div>
+    <div class="method-desc">Weighted Spectro-Temporal Descriptor Fusion using HLAC, LBP, HOG on Mel/MFCC/CQT representations. SVM classifier. Fastest inference (12 ms), lowest memory. Used as lower-bound baseline in comparison.</div>
+    <div class="method-stats">
+      <div class="stat"><span class="stat-k">Avg Acc: </span><span class="stat-v">52.8%</span></div>
+      <div class="stat"><span class="stat-k">Latency: </span><span class="stat-v">12 ms (fastest)</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div class="panel" id="panel-results">
+  <div class="metrics-row">
+    <div class="metric"><div class="metric-val green">96.00%</div><div class="metric-lbl">Best accuracy (AST)</div></div>
+    <div class="metric"><div class="metric-val blue">96.02%</div><div class="metric-lbl">Best F1 (AST)</div></div>
+    <div class="metric"><div class="metric-val amber">0.8%</div><div class="metric-lbl">RAG domain gap</div></div>
+    <div class="metric"><div class="metric-val purple">10h 40m</div><div class="metric-lbl">Training time</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Training Progression — ESC-50</div>
+    <div style="overflow-x:auto">
+      <table class="res-table">
+        <thead><tr><th>Epoch</th><th>Accuracy</th><th>F1 (macro)</th><th>Precision</th><th>Recall</th><th>Eval Loss</th></tr></thead>
+        <tbody id="training-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Method Comparison — CAS 2023 Evaluation Set</div>
+    <div style="overflow-x:auto">
+      <table class="res-table">
+        <thead><tr><th>Method</th><th>Architecture</th><th>Seen (%)</th><th>Unseen (%)</th><th>Avg (%)</th><th>Latency</th></tr></thead>
+        <tbody>
+          <tr class="best"><td>AST Fine-tuned ★</td><td>Pure Transformer</td><td>79.8 <span class="acc-bar" style="width:80px"></span></td><td>71.4</td><td>75.6</td><td>48 ms</td></tr>
+          <tr><td>SPECs-NRI Ensemble</td><td>CNN Ensemble</td><td>80.5 <span class="acc-bar" style="width:80px"></span></td><td>69.3</td><td>73.6</td><td>94 ms</td></tr>
+          <tr style="color:var(--green)"><td>RAG-AST ★</td><td>Non-parametric</td><td>72.6</td><td>71.8</td><td>72.2</td><td>87 ms</td></tr>
+          <tr><td>NRI-Net (Mel)</td><td>Residual-Inception</td><td>76.2</td><td>65.8</td><td>71.0</td><td>35 ms</td></tr>
+          <tr><td>Mini-SegNet</td><td>Encoder-Decoder</td><td>74.1</td><td>63.7</td><td>68.9</td><td>41 ms</td></tr>
+          <tr><td>WSTDF + SVM</td><td>Handcrafted</td><td>58.4</td><td>47.2</td><td>52.8</td><td>12 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:10px">★ Best accuracy (AST)  ·  ★ Best domain generalisation (RAG-AST: 0.8% seen/unseen gap)</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Temporal Boundary Detection — Journey Recordings</div>
+    <div style="overflow-x:auto">
+      <table class="res-table">
+        <thead><tr><th>Length</th><th>Transitions</th><th>Avg Boundary Error</th><th>Detected (%)</th><th>False Pos / hr</th></tr></thead>
+        <tbody>
+          <tr><td>5 min</td><td>3</td><td>1.82 s</td><td>91.3%</td><td>1.4</td></tr>
+          <tr><td>10 min</td><td>4–5</td><td>2.15 s</td><td>88.7%</td><td>2.1</td></tr>
+          <tr><td>20 min</td><td>6–7</td><td>2.73 s</td><td>84.2%</td><td>3.6</td></tr>
+          <tr><td>30 min</td><td>7–8</td><td>3.41 s</td><td>80.9%</td><td>4.8</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ THESIS DATA ══ -->
+<div class="panel" id="panel-thesis">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--muted)">
+      Live from <span style="color:var(--green)">thesis_results/</span> via backend
+    </div>
+    <button class="btn btn-ghost" id="reload-results" style="font-size:10px;padding:6px 14px">
+      ↻ Reload
+    </button>
+  </div>
+
+  <!-- Loading state -->
+  <div id="thesis-loading" style="text-align:center;padding:48px;font-family:var(--mono);font-size:12px;color:var(--muted)">
+    Loading thesis_results/…
+  </div>
+
+  <!-- Error state -->
+  <div id="thesis-error" style="display:none;padding:20px;background:var(--s2);border:1px solid var(--red);border-radius:var(--r);font-family:var(--mono);font-size:12px;color:var(--red)"></div>
+
+  <!-- Content (hidden until loaded) -->
+  <div id="thesis-content" style="display:none">
+
+    <!-- Metric cards -->
+    <div class="metrics-row" id="td-metrics"></div>
+
+    <!-- Tab bar inside panel -->
+    <div style="display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:20px" id="td-tabs">
+      <button class="td-tab active" data-td="overview">Overview</button>
+      <button class="td-tab" data-td="training">Training Log</button>
+      <button class="td-tab" data-td="report">Per-class Report</button>
+      <button class="td-tab" data-td="k-sens">k-Sensitivity</button>
+      <button class="td-tab" data-td="figures">Figures</button>
+    </div>
+
+    <!-- Overview -->
+    <div class="td-panel active" id="td-overview">
+      <div class="card">
+        <div class="card-head">Supervised vs RAG — Summary</div>
+        <div style="overflow-x:auto"><table class="res-table" id="td-comparison-table"></table></div>
+      </div>
+    </div>
+
+    <!-- Training log -->
+    <div class="td-panel" id="td-training" style="display:none">
+      <div class="card">
+        <div class="card-head">Training Log — ESC-50 (10 epochs)</div>
+        <div style="overflow-x:auto"><table class="res-table" id="td-training-table"></table></div>
+      </div>
+    </div>
+
+    <!-- Per-class report -->
+    <div class="td-panel" id="td-report" style="display:none">
+      <div class="card">
+        <div class="card-head">Per-Class Classification Report (Supervised AST)</div>
+        <pre id="td-report-pre" style="font-family:var(--mono);font-size:11px;color:var(--text);background:var(--s2);padding:16px;border-radius:6px;border:1px solid var(--border);overflow-x:auto;white-space:pre"></pre>
+      </div>
+    </div>
+
+    <!-- k-sensitivity -->
+    <div class="td-panel" id="td-k-sens" style="display:none">
+      <div class="card">
+        <div class="card-head">RAG k-Sensitivity Analysis</div>
+        <div style="overflow-x:auto"><table class="res-table" id="td-ksens-table"></table></div>
+      </div>
+    </div>
+
+    <!-- Figures -->
+    <div class="td-panel" id="td-figures" style="display:none">
+      <div id="td-figures-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ ABOUT ══ -->
+<div class="panel" id="panel-about">
+  <div class="card">
+    <div class="card-head">Thesis Overview</div>
+    <div class="about-block">
+      <div class="about-row"><span class="about-ico">🎓</span><div class="about-text"><strong>Vilnius Gediminas Technical University</strong><br>Faculty of Electronics · Department of Electronic Systems · AI Systems specialisation · Informatics Engineering · State code 6211BX015</div></div>
+      <div class="about-row"><span class="about-ico">🎯</span><div class="about-text"><strong>Primary Objective</strong><br>Process long-form audio (WAV/MP3) and output structured temporal annotations — e.g. <span style="font-family:var(--mono);color:var(--green);font-size:11px">00:00→10:30: Urban_Park · 10:30→24:00: Street · 24:00→30:00: Restaurant</span></div></div>
+      <div class="about-row"><span class="about-ico">📊</span><div class="about-text"><strong>Datasets</strong><br>ESC-50 (2000 samples, 50 classes, 44.1 kHz) — fine-tuning · CAS 2023 / ICME 2024 (130+ hrs, 10 scenes, 22 Chinese cities) — domain shift evaluation</div></div>
+      <div class="about-row"><span class="about-ico">⚡</span><div class="about-text"><strong>Key Results</strong><br>AST: 96% accuracy, F1 96.02%, 10 epochs · RAG-AST: 0.8% domain gap (vs 6–14% supervised) · Temporal boundary error &lt;3.5s for 30-min recordings</div></div>
+      <div class="about-row"><span class="about-ico">🔧</span><div class="about-text"><strong>Tech Stack</strong>
+        <div class="tag-list">
+          <span class="tag">Python 3.10</span><span class="tag">PyTorch 2.0</span><span class="tag">HuggingFace Transformers</span><span class="tag">torchaudio</span><span class="tag">librosa</span><span class="tag">audiomentations</span><span class="tag">ChromaDB</span><span class="tag">scikit-learn</span><span class="tag">evaluate</span>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── Navigation ────────────────────────────────────────────────────
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('panel-' + item.dataset.panel).classList.add('active');
+    if (item.dataset.panel === 'thesis') loadThesisData();
+  });
+});
+
+// ── Mode cards ────────────────────────────────────────────────────
+document.querySelectorAll('.mode-card').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.mode-card').forEach(x => x.classList.remove('sel'));
+    c.classList.add('sel');
+  });
+});
+
+// ── Training table ────────────────────────────────────────────────
+const trainData = [
+  [1,  81.25, 80.30, 85.88, 81.25, 0.6673],
+  [2,  89.75, 90.20, 92.66, 89.75, 0.3666],
+  [3,  88.75, 88.48, 91.13, 88.75, 0.3572],
+  [4,  91.50, 91.38, 92.52, 91.50, 0.2775],
+  [5,  92.25, 92.00, 93.54, 92.25, 0.2689],
+  [6,  93.50, 93.55, 94.43, 93.50, 0.2340],
+  [7,  93.25, 93.15, 93.74, 93.25, 0.2220],
+  [8,  95.00, 95.03, 95.58, 95.00, 0.1917],
+  [9,  95.50, 95.51, 95.99, 95.50, 0.1700],
+  [10, 96.00, 96.02, 96.45, 96.00, 0.1607],
+];
+const tbody = document.getElementById('training-tbody');
+trainData.forEach(([ep,acc,f1,prec,rec,loss]) => {
+  const tr = document.createElement('tr');
+  if (ep === 10) tr.className = 'best';
+  tr.innerHTML = `<td>${ep}${ep===10?' ★':''}</td><td>${acc}%</td><td>${f1}%</td><td>${prec}%</td><td>${rec}%</td><td>${loss}</td>`;
+  tbody.appendChild(tr);
+});
+
+// ── Utilities ─────────────────────────────────────────────────────
+const PALETTE = [
+  '#4f8ef7','#3ecf8e','#f5a623','#a78bfa','#f25757',
+  '#38bdf8','#fb7185','#34d399','#fbbf24','#818cf8',
+  '#e879f9','#2dd4bf','#f97316','#a3e635','#60a5fa'
+];
+let audioBuffer = null, audioCtx = null, audioDur = 0;
+
+function fmtTime(sec) {
+  const m = Math.floor(sec/60), s = sec%60;
+  return `${String(m).padStart(2,'0')}:${s.toFixed(1).padStart(4,'0')}`;
+}
+function toast(msg, d=2800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), d);
+}
+function sleep(ms) { return new Promise(r => setTimeout(r,ms)); }
+
+// ── File upload ───────────────────────────────────────────────────
+const drop = document.getElementById('drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); handleFile(e.dataTransfer.files[0]); });
+document.getElementById('file-inp').addEventListener('change', e => handleFile(e.target.files[0]));
+
+async function handleFile(file) {
+  if (!file || !file.type.startsWith('audio/')) { toast('⚠ Please select an audio file'); return; }
+  currentFile = file;
+  // Reset live color state for new file
+  Object.keys(liveColorMap).forEach(k => delete liveColorMap[k]);
+  liveColorIdx = 0;
+  document.getElementById('audio-name').textContent = file.name;
+  document.getElementById('player').src = URL.createObjectURL(file);
+  document.getElementById('audio-wrap').classList.add('show');
+
+  const buf = await file.arrayBuffer();
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  audioBuffer = await audioCtx.decodeAudioData(buf);
+  audioDur = audioBuffer.duration;
+  document.getElementById('audio-dur').textContent = fmtTime(audioDur) + ' · ' + (file.size/1024).toFixed(0) + ' KB';
+  drawWaveform();
+  document.getElementById('run-btn').disabled = false;
+  document.getElementById('res').classList.remove('show');
+  toast('✓ Loaded: ' + file.name.substring(0,40));
+}
+
+function drawWaveform() {
+  const cv = document.getElementById('waveform');
+  const ctx = cv.getContext('2d');
+  cv.width  = cv.offsetWidth  * devicePixelRatio;
+  cv.height = 52 * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const W = cv.offsetWidth, H = 52, data = audioBuffer.getChannelData(0);
+  const step = Math.ceil(data.length / W);
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle = '#4f8ef7'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i=0; i<W; i++) {
+    let mn=1, mx=-1;
+    for (let j=0; j<step; j++) { const v=data[i*step+j]||0; if(v<mn)mn=v; if(v>mx)mx=v; }
+    ctx.moveTo(i, H/2 + mn*H*0.42);
+    ctx.lineTo(i, H/2 + mx*H*0.42);
+  }
+  ctx.stroke();
+}
+
+// ── Backend config ────────────────────────────────────────────────
+const API = 'http://localhost:5000/api';
+let currentFile = null;   // keep the raw File object for FormData
+
+// Check backend on load
+async function checkBackend() {
+  try {
+    const r = await fetch(`${API}/status`, {signal: AbortSignal.timeout(1500)});
+    if (r.ok) {
+      const d = await r.json();
+      document.querySelector('.status-dot').style.background = 'var(--green)';
+      document.querySelector('.topbar .nav-item-status') &&
+        (document.querySelector('.topbar .nav-item-status').textContent = 'connected');
+      toast(`✓ Backend: ${d.classes} classes · RAG: ${d.rag_ready ? 'ready ('+d.kb_size+' emb.)' : 'not ready'}`);
+    }
+  } catch {
+    document.querySelector('.status-dot').style.background = 'var(--amber)';
+    toast('⚠ Backend offline — run: python app.py', 4000);
+  }
+}
+checkBackend();
+
+// ── Run ───────────────────────────────────────────────────────────
+document.getElementById('run-btn').addEventListener('click', async () => {
+  if (!currentFile) return;
+
+  const modeCard = document.querySelector('input[name="mode"]:checked').value;
+  // "clip" → supervised single clip
+  // "timeline_sup" → supervised sliding window
+  // "timeline_rag" → RAG sliding window
+  const isTimeline = modeCard.startsWith('timeline');
+  const apiMode    = modeCard === 'timeline_rag' ? 'rag' : 'supervised';
+
+  const progWrap = document.getElementById('prog-wrap');
+  const progFill = document.getElementById('prog-fill');
+  const progPct  = document.getElementById('prog-pct');
+  const progStat = document.getElementById('prog-status');
+
+  document.getElementById('run-btn').disabled = true;
+  progWrap.classList.add('show');
+  document.getElementById('res').classList.remove('show');
+  document.getElementById('clip-res').style.display = 'none';
+  document.getElementById('tl-res').style.display   = 'none';
+
+  const setP = (pct, msg) => {
+    progFill.style.width = pct+'%';
+    progPct.textContent  = pct+'%';
+    progStat.textContent = msg;
+  };
+
+  const fd = new FormData();
+  fd.append('audio', currentFile);
+  fd.append('mode',  apiMode);
+
+  try {
+    if (!isTimeline) {
+      setP(20, 'Sending audio to AST model…');
+      const t0  = performance.now();
+      const res = await fetch(`${API}/classify`, {method:'POST', body: fd});
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const lat  = (performance.now() - t0).toFixed(0);
+      setP(100, 'Done.');
+      await sleep(120);
+
+      // Normalise response to top3 array format
+      const top3 = data.top3 || [{label: data.label, score: data.confidence}];
+      renderClip(top3, data.latency_ms ?? lat);
+
+    } else {
+      // ── Temporal Scan — SSE streaming (window by window) ──────────
+      setP(5, 'Connecting to scanner…');
+      document.getElementById('tl-res').style.display = 'block';
+      document.getElementById('res').classList.add('show');
+
+      // Prepare live display areas
+      document.getElementById('tl-canvas').getContext('2d')
+        .clearRect(0,0,9999,9999);
+      document.getElementById('tl-legend').innerHTML = '';
+      document.getElementById('seg-list').innerHTML  = '';
+      document.getElementById('tl-metrics').innerHTML = '';
+
+      // SSE via fetch + ReadableStream (works with POST + FormData)
+      const res = await fetch(`${API}/scan`, {method:'POST', body: fd});
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const reader  = res.body.getReader();
+      const decoder = new TextDecoder();
+      let   buf     = '';
+      let   rawWindows = [];   // all window events for final heatmap
+      let   totalWin   = 1;
+
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) break;
+
+        buf += decoder.decode(value, {stream: true});
+        const lines = buf.split('\n');
+        buf = lines.pop();   // keep incomplete last line
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          let evt;
+          try { evt = JSON.parse(line.slice(6)); } catch { continue; }
+
+          if (evt.type === 'window') {
+            totalWin = evt.total;
+            rawWindows.push(evt);
+
+            // Update progress bar
+            setP(evt.pct, `Window ${evt.idx+1}/${evt.total} → ${evt.label} (${(evt.confidence*100).toFixed(0)}%)`);
+
+            // Add row to live segment list
+            addLiveRow(evt);
+
+          } else if (evt.type === 'done') {
+            audioDur = evt.duration;
+            setP(100, `Done — ${evt.n_windows} windows · ${evt.segments.length} final scenes`);
+            await sleep(200);
+
+            // Replace live rows with clean merged timeline
+            document.getElementById('seg-list').innerHTML = '';
+            renderTimeline(evt.segments);
+          }
+        }
+      }
+    }
+
+  } catch (err) {
+    setP(0, '');
+    toast(`✗ Error: ${err.message} — is app.py running?`, 5000);
+    console.error(err);
+  }
+
+  progWrap.classList.remove('show');
+  document.getElementById('res').classList.add('show');
+  document.getElementById('run-btn').disabled = false;
+});
+
+// ── Live row (called per SSE window event) ────────────────────────
+const LIVE_PALETTE = [
+  '#4f8ef7','#3ecf8e','#f5a623','#a78bfa','#f25757',
+  '#38bdf8','#fb7185','#34d399','#fbbf24','#818cf8',
+  '#e879f9','#2dd4bf','#f97316','#a3e635','#60a5fa'
+];
+const liveColorMap = {};
+let   liveColorIdx = 0;
+
+function labelColor(label) {
+  if (!liveColorMap[label]) {
+    liveColorMap[label] = LIVE_PALETTE[liveColorIdx++ % LIVE_PALETTE.length];
+  }
+  return liveColorMap[label];
+}
+
+function addLiveRow(evt) {
+  const col  = labelColor(evt.label);
+  const dur  = (evt.end - evt.start).toFixed(1);
+  const conf = (evt.confidence * 100).toFixed(1);
+
+  // Neighbours tooltip text
+  const nbTip = (evt.neighbors || [])
+    .map(n => `${n.label} (${((n.similarity??0)*100).toFixed(0)}%)`)
+    .join(' · ');
+
+  const list = document.getElementById('seg-list');
+  const div  = document.createElement('div');
+  div.className = 'seg-row';
+  div.title     = nbTip ? `Top neighbours: ${nbTip}` : '';
+  div.style.animationDelay = '0s';
+  div.innerHTML = `
+    <span class="seg-time">${fmtTime(evt.start)} → ${fmtTime(evt.end)}</span>
+    <span class="seg-dot" style="background:${col}"></span>
+    <span class="seg-lbl">${evt.label}</span>
+    <span class="seg-meta">${conf}% · ${dur}s</span>
+    <div class="seg-pbar"><div class="seg-pfill" style="width:${evt.confidence*100}%;background:${col}"></div></div>`;
+  list.appendChild(div);
+  div.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+// ── Render Clip ───────────────────────────────────────────────────
+function renderClip(results, latMs) {
+  document.getElementById('clip-res').style.display = 'block';
+  const top  = results[0];
+  const topS = top.score ?? top.confidence ?? 0;  // backend may send either field
+  document.getElementById('res-scene').textContent = top.label;
+  document.getElementById('res-conf').textContent  = (topS*100).toFixed(1)+'% confidence';
+  document.getElementById('res-lat').textContent   = '⚡ '+latMs+' ms inference';
+  setTimeout(() => document.getElementById('conf-fill').style.width = (topS*100)+'%', 50);
+
+  const top3el = document.getElementById('top3');
+  top3el.innerHTML = '';
+  results.slice(0,3).forEach((r,i) => {
+    const s   = r.score ?? r.confidence ?? 0;
+    const col = i===0 ? 'var(--green)' : 'var(--blue)';
+    top3el.innerHTML += `
+    <div class="top3-item">
+      <span class="top3-rank">#${i+1}</span>
+      <span class="top3-lbl">${r.label}</span>
+      <span class="top3-pct">${(s*100).toFixed(1)}%</span>
+      <div class="top3-bar"><div class="top3-fill" style="width:${s*100}%;background:${col}"></div></div>
+    </div>`;
+  });
+}
+
+// ── Render Timeline ───────────────────────────────────────────────
+function renderTimeline(segs) {
+  document.getElementById('tl-res').style.display = 'block';
+  const labels = [...new Set(segs.map(s=>s.label))];
+  // reuse live color map so heatmap colors match the streamed rows
+  const colMap = {};
+  labels.forEach(l => colMap[l] = labelColor(l));
+
+  // Heatmap
+  const cv  = document.getElementById('tl-canvas');
+  const ctx = cv.getContext('2d');
+  cv.width  = cv.offsetWidth * devicePixelRatio;
+  cv.height = 52 * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const W=cv.offsetWidth, H=52;
+  ctx.fillStyle='#1a1e2b'; ctx.fillRect(0,0,W,H);
+  segs.forEach(s => {
+    const x1=(s.start/audioDur)*W, x2=(s.end/audioDur)*W;
+    ctx.fillStyle=colMap[s.label]; ctx.globalAlpha=0.85;
+    ctx.fillRect(x1,8,x2-x1,H-16);
+    ctx.fillStyle='#fff'; ctx.globalAlpha=0.25;
+    ctx.fillRect(x1,8,(x2-x1)*s.confidence,5);
+    ctx.globalAlpha=1;
+    ctx.strokeStyle='#0c0e14'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x2,6); ctx.lineTo(x2,H-6); ctx.stroke();
+  });
+
+  // Legend
+  const leg = document.getElementById('tl-legend');
+  leg.innerHTML = labels.map(l =>
+    `<div class="leg-item"><span class="leg-dot" style="background:${colMap[l]}"></span>${l}</div>`
+  ).join('');
+
+  // Segments
+  const list = document.getElementById('seg-list');
+  list.innerHTML = '';
+  segs.forEach((s,i) => {
+    const col = colMap[s.label];
+    const d = (s.end-s.start).toFixed(1);
+    const div = document.createElement('div');
+    div.className = 'seg-row';
+    div.style.animationDelay = (i*0.035)+'s';
+    div.innerHTML = `
+      <span class="seg-time">${fmtTime(s.start)} → ${fmtTime(s.end)}</span>
+      <span class="seg-dot" style="background:${col}"></span>
+      <span class="seg-lbl">${s.label}</span>
+      <span class="seg-meta">${(s.confidence*100).toFixed(1)}% · ${d}s</span>
+      <div class="seg-pbar"><div class="seg-pfill" style="width:${s.confidence*100}%;background:${col}"></div></div>`;
+    list.appendChild(div);
+  });
+
+  // Metrics
+  const avgConf = segs.reduce((a,s)=>a+s.confidence,0)/segs.length;
+  document.getElementById('tl-metrics').innerHTML = `
+    <div class="metric"><div class="metric-val green">${segs.length}</div><div class="metric-lbl">Scenes</div></div>
+    <div class="metric"><div class="metric-val blue">${segs.length-1}</div><div class="metric-lbl">Transitions</div></div>
+    <div class="metric"><div class="metric-val amber">${(avgConf*100).toFixed(1)}%</div><div class="metric-lbl">Avg confidence</div></div>
+    <div class="metric"><div class="metric-val purple">${fmtTime(audioDur)}</div><div class="metric-lbl">Duration</div></div>`;
+}
+// ── Thesis Data panel ─────────────────────────────────────────────
+
+// Inner tab switching
+document.addEventListener('click', e => {
+  const tab = e.target.closest('.td-tab');
+  if (!tab) return;
+  document.querySelectorAll('.td-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.td-panel').forEach(p => p.style.display = 'none');
+  tab.classList.add('active');
+  document.getElementById('td-' + tab.dataset.td).style.display = 'block';
+});
+
+document.getElementById('reload-results').addEventListener('click', loadThesisData);
+
+async function loadThesisData() {
+  document.getElementById('thesis-loading').style.display  = 'block';
+  document.getElementById('thesis-content').style.display  = 'none';
+  document.getElementById('thesis-error').style.display    = 'none';
+
+  try {
+    const r = await fetch(`${API}/results/summary`,
+                          {signal: AbortSignal.timeout(4000)});
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = await r.json();
+
+    document.getElementById('thesis-loading').style.display = 'none';
+    document.getElementById('thesis-content').style.display = 'block';
+
+    renderThesisMetrics(d);
+    renderComparisonTable(d);
+    renderTrainingTable(d);
+    renderReportPre(d);
+    renderKSensTable(d);
+    renderFigures();
+
+  } catch (err) {
+    document.getElementById('thesis-loading').style.display = 'none';
+    const el = document.getElementById('thesis-error');
+    el.style.display  = 'block';
+    el.textContent    = `Could not load thesis_results/: ${err.message}\n\nMake sure app.py is running and thesis_results/ folder exists next to it.`;
+  }
+}
+
+function renderThesisMetrics(d) {
+  const sup = d.supervised_metrics || {};
+  const rag = d.rag_metrics        || {};
+  document.getElementById('td-metrics').innerHTML = `
+    <div class="metric"><div class="metric-val green">${sup.accuracy ?? '—'}%</div><div class="metric-lbl">AST Accuracy</div></div>
+    <div class="metric"><div class="metric-val blue">${sup.f1_macro ?? '—'}%</div><div class="metric-lbl">AST F1 Macro</div></div>
+    <div class="metric"><div class="metric-val amber">${rag.accuracy ?? '—'}%</div><div class="metric-lbl">RAG Accuracy</div></div>
+    <div class="metric"><div class="metric-val purple">${rag.avg_confidence ?? '—'}%</div><div class="metric-lbl">RAG Avg Conf.</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--red)">${rag.k_neighbors ?? '—'}</div><div class="metric-lbl">RAG k</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--green)">${sup.n_test ?? '—'}</div><div class="metric-lbl">Test samples</div></div>
+  `;
+}
+
+function renderComparisonTable(d) {
+  const sup  = d.supervised_metrics || {};
+  const rag  = d.rag_metrics        || {};
+  const del  = d.comparison?.delta  || {};
+  const sign = v => v > 0 ? `+${v}` : `${v}`;
+  const col  = v => v > 0 ? 'color:var(--green)' : v < 0 ? 'color:var(--red)' : '';
+
+  const rows = [
+    ['Accuracy (%)',   sup.accuracy,   rag.accuracy,   del.accuracy],
+    ['F1 Macro (%)',   sup.f1_macro,   rag.f1_macro,   del.f1_macro],
+    ['Precision (%)',  sup.precision_macro, rag.precision_macro, del.precision],
+    ['Recall (%)',     sup.recall_macro,    rag.recall_macro,    del.recall],
+  ];
+
+  const t = document.getElementById('td-comparison-table');
+  t.innerHTML = `
+    <thead><tr><th>Metric</th><th>AST Supervised</th><th>RAG-AST (k=${rag.k_neighbors??7})</th><th>Δ</th></tr></thead>
+    <tbody>${rows.map(([m,s,r,dt]) => `
+      <tr>
+        <td>${m}</td>
+        <td>${s ?? '—'}</td>
+        <td>${r ?? '—'}</td>
+        <td style="${col(dt)}">${dt != null ? sign(dt) : '—'}</td>
+      </tr>`).join('')}
+    </tbody>`;
+}
+
+function renderTrainingTable(d) {
+  if (!d.training_log) return;
+  const lines = d.training_log.trim().split('\n');
+  const headers = lines[0].split(',');
+  const rows    = lines.slice(1).map(l => l.split(','));
+  const t = document.getElementById('td-training-table');
+  t.innerHTML = `
+    <thead><tr>${headers.map(h => `<th>${h.trim()}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map((r, i) => {
+      const isBest = i === rows.length - 1;
+      return `<tr class="${isBest ? 'best' : ''}">${r.map(v => `<td>${parseFloat(v) === parseInt(v) ? v : parseFloat(v).toFixed(4)}</td>`).join('')}</tr>`;
+    }).join('')}</tbody>`;
+}
+
+function renderReportPre(d) {
+  if (!d.classification_report) return;
+  document.getElementById('td-report-pre').textContent = d.classification_report;
+}
+
+function renderKSensTable(d) {
+  if (!d.rag_k_sensitivity) return;
+  const lines   = d.rag_k_sensitivity.trim().split('\n');
+  const headers = lines[0].split(',');
+  const rows    = lines.slice(1).map(l => l.split(','));
+  const maxAcc  = Math.max(...rows.map(r => parseFloat(r[1])));
+  const t = document.getElementById('td-ksens-table');
+  t.innerHTML = `
+    <thead><tr>${headers.map(h => `<th>${h.trim()}</th>`).join('')}<th>Note</th></tr></thead>
+    <tbody>${rows.map(r => {
+      const acc     = parseFloat(r[1]);
+      const isBest  = acc === maxAcc;
+      return `<tr class="${isBest ? 'best' : ''}">
+        ${r.map(v => `<td>${v.trim()}</td>`).join('')}
+        <td style="color:${isBest ? 'var(--green)' : 'var(--muted)'}">${isBest ? '★ best' : ''}</td>
+      </tr>`;
+    }).join('')}</tbody>`;
+}
+
+const FIGURES = [
+  { file: 'training_curves.png',    cap: 'Training curves — accuracy, loss, F1 over 10 epochs' },
+  { file: 'confusion_matrix.png',   cap: 'Confusion matrix (normalized) — supervised AST' },
+  { file: 'supervised_vs_rag.png',  cap: 'Supervised vs RAG-AST metric comparison' },
+  { file: 'rag_k_sensitivity.png',  cap: 'RAG k-sensitivity — accuracy vs number of neighbours' },
+  { file: 'timeline_comparison.png',cap: 'Temporal timeline — supervised vs RAG side-by-side' },
+];
+
+function renderFigures() {
+  const grid = document.getElementById('td-figures-grid');
+  grid.innerHTML = FIGURES.map(fig => `
+    <div class="td-figure">
+      <img src="${API}/results/image/${fig.file}"
+           alt="${fig.cap}"
+           onerror="this.parentElement.style.opacity='.3';this.alt='Not generated yet'">
+      <div class="td-figure-cap">${fig.cap}</div>
+    </div>`).join('');
+}
+
+
+</script>
+</body>
+</html>

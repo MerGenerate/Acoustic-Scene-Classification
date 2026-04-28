@@ -1,0 +1,10 @@
+{
+  "method": "AST Fine-tuned (Supervised)",
+  "accuracy": 95.75,
+  "f1_macro": 95.65,
+  "precision_macro": 96.21,
+  "recall_macro": 95.75,
+  "n_test": 400,
+  "dataset": "ESC-50",
+  "timestamp": "2026-04-28T12:30:01.911160"
+}
