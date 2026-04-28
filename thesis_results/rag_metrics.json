@@ -1,0 +1,15 @@
+{
+  "method": "RAG-AST (k=7, cosine, weighted vote)",
+  "accuracy": 95.75,
+  "f1_macro": 95.75,
+  "precision_macro": 96.24,
+  "recall_macro": 95.75,
+  "avg_confidence": 98.29,
+  "k_neighbors": 7,
+  "similarity_metric": "cosine",
+  "voting_strategy": "weighted_majority",
+  "kb_size": 1600,
+  "n_test": 400,
+  "dataset": "ESC-50",
+  "timestamp": "2026-04-28T12:36:00.245184"
+}
